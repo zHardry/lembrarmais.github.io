@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - LEMBRAR+</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d3d 0%, #88c9bc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #f8f8f8;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Pílulas animadas no fundo */
+        .pills-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .pill {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            opacity: 0.5;
+            animation: floatPill 15s infinite ease-in-out;
+        }
+        
+        @keyframes floatPill {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header e Navegação */
+        header {
+            padding: 25px 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 55px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #e0f2f1;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: #0a3d3d;
+        }
+        
+        /* Conteúdo Principal - Cadastro */
+        .main-content {
+            padding: 40px 0;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .signup-container {
+            background: linear-gradient(135deg, #1a7569 0%, #0a3d3d 100%);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            position: relative;
+            border: 10px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .signup-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .signup-title h1 {
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .signup-title p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            flex: 1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e0f2f1;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #f8f8f8;
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        input:focus,
+        select:focus {
+            border-color: #88c9bc;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(136, 201, 188, 0.3);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        select option {
+            background-color: #1a7569;
+            color: #f8f8f8;
+        }
+        
+        .signup-button {
+            width: 100%;
+            background-color: #1a7569;
+            color: white;
+            padding: 16px;
+            border: 2px solid #1a7569;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(26, 117, 105, 0.4);
+        }
+        
+        .signup-button:hover {
+            background-color: transparent;
+            color: #e0f2f1;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 117, 105, 0.6);
+        }
+        
+        .login-link {
+            margin-top: 25px;
+            display: block;
+            color: #88c9bc;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            text-align: center;
+        }
+        
+        .login-link:hover {
+            color: #e0f2f1;
+            text-decoration: underline;
+        }
+        
+        .success-message {
+            display: none;
+            background-color: rgba(212, 237, 218, 0.2);
+            color: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid rgba(21, 87, 36, 0.3);
+        }
+        
+        .error-message {
+            color: #f8d7da;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .terms {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+        
+        .terms a {
+            color: #88c9bc;
+            text-decoration: none;
+        }
+        
+        .terms a:hover {
+            text-decoration: underline;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #e0f2f1;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .back-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        footer {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 900px) {
+            nav ul {
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .signup-container {
+                padding: 30px 20px;
+            }
+            
+            .signup-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pílulas animadas no fundo -->
+    <div class="pills-background" id="pills-container"></div>
+    
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="logo.png" alt="Logo da Empresa">
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="login.html">Entrar</a></li>
+                    <li><a href="informacoes.html">Informações</a></li>
+                    <li><a href="index.html">Lembrar+</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container main-content">
+            <div class="signup-container">
+                <div class="signup-title">
+                    <h1>Criar uma conta</h1>
+                    <p>Junte-se ao LEMBRAR+ e organize sua saúde</p>
+                </div>
+                
+                <form id="signupForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">Nome</label>
+                            <input type="text" id="firstName" placeholder="Seu nome" required>
+                            <div class="error-message" id="firstNameError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastName">Sobrenome</label>
+                            <input type="text" id="lastName" placeholder="Seu sobrenome" required>
+                            <div class="error-message" id="lastNameError"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" placeholder="Seu endereço de e-mail" required>
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Telefone</label>
+                        <input type="tel" id="phone" placeholder="(00) 00000-0000" required>
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">Senha</label>
+                            <input type="password" id="password" placeholder="Crie uma senha" required>
+                            <div class="error-message" id="passwordError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirmar Senha</label>
+                            <input type="password" id="confirmPassword" placeholder="Repita sua senha" required>
+                            <div class="error-message" id="confirmPasswordError"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userType">Tipo de Usuário</label>
+                        <select id="userType" required>
+                            <option value="">Selecione o tipo de usuário</option>
+                            <option value="patient">Paciente</option>
+                            <option value="caregiver">Cuidador</option>
+                            <option value="professional">Profissional de Saúde</option>
+                        </select>
+                        <div class="error-message" id="userTypeError"></div>
+                    </div>
+                    
+                    <button type="submit" class="signup-button">Criar Conta</button>
+                    
+                    <div class="terms">
+                        Ao criar uma conta, você concorda com nossos <a href="#">Termos de Uso</a> e <a href="#">Política de Privacidade</a>.
+                    </div>
+                </form>
+                
+                <a href="login.html" class="login-link">Já tem uma conta? Faça login</a>
+                
+                <!-- Botão Voltar para Tela Inicial -->
+                <a href="index.html" class="back-button">
+                    ← Voltar para Tela Inicial
+                </a>
+                
+                <div id="successMessage" class="success-message">
+                    Conta criada com sucesso! Redirecionando para o login...
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 LEMBRAR+ - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Criar pílulas animadas no fundo
+        function createPills() {
+            const pillsContainer = document.getElementById('pills-container');
+            const pillsCount = 15;
+            
+            for (let i = 0; i < pillsCount; i++) {
+                const pill = document.createElement('div');
+                pill.classList.add('pill');
+                
+                // Tamanho aleatório
+                const width = Math.random() * 40 + 20;
+                const height = width / 3;
+                pill.style.width = `${width}px`;
+                pill.style.height = `${height}px`;
+                
+                // Posição aleatória
+                pill.style.left = `${Math.random() * 100}%`;
+                pill.style.top = `${Math.random() * 100}%`;
+                
+                // Atraso aleatório na animação
+                pill.style.animationDelay = `${Math.random() * 5}s`;
+                pill.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                pillsContainer.appendChild(pill);
+            }
+        }
+        
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Reset error messages
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+            // Get form values
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const userType = document.getElementById('userType').value;
+            
+            let isValid = true;
+            
+            // Validation
+            if (firstName.length < 2) {
+                document.getElementById('firstNameError').textContent = 'Nome deve ter pelo menos 2 caracteres';
+                document.getElementById('firstNameError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (lastName.length < 2) {
+                document.getElementById('lastNameError').textContent = 'Sobrenome deve ter pelo menos 2 caracteres';
+                document.getElementById('lastNameError').style.display = 'block';
+                isValid = false;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById('emailError').textContent = 'Por favor, insira um e-mail válido';
+                document.getElementById('emailError').style.display = 'block';
+                isValid = false;
+            }
+            
+            const phoneRegex = /^\(?\d{2}\)?[\s-]?\d{4,5}-?\d{4}$/;
+            if (!phoneRegex.test(phone)) {
+                document.getElementById('phoneError').textContent = 'Por favor, insira um telefone válido';
+                document.getElementById('phoneError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('passwordError').textContent = 'Senha deve ter pelo menos 6 caracteres';
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPasswordError').textContent = 'As senhas não coincidem';
+                document.getElementById('confirmPasswordError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!userType) {
+                document.getElementById('userTypeError').textContent = 'Por favor, selecione um tipo de usuário';
+                document.getElementById('userTypeError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // Simulação de cadastro bem-sucedido
+                console.log('Cadastro realizado:', { firstName, lastName, email, phone, userType });
+                
+                // Mostrar mensagem de sucesso
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // Redirecionar para login após 2 segundos
+                setTimeout(function() {
+                    window.location.href = 'login.html';
+                }, 2000);
+            }
+        });
+        
+        // Formatação do telefone
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            if (value.length > 6) {
+                value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            } else if (value.length > 2) {
+                value = value.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+            } else if (value.length > 0) {
+                value = value.replace(/(\d{0,2})/, '($1');
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Inicializar a página
+        document.addEventListener('DOMContentLoaded', function() {
+            createPills();
+        });
+    </script>
+</body>
+</html>

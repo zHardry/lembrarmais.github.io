@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informações - Organização e Medicação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d3d 0%, #88c9bc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #f8f8f8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header e Navegação */
+        header {
+            padding: 25px 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 55px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #e0f2f1;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: #0a3d3d;
+        }
+        
+        /* Conteúdo Principal */
+        .info-content {
+            padding: 60px 0;
+        }
+        
+        .info-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .info-header h1 {
+            font-size: 2.8rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-header p {
+            font-size: 1.3rem;
+            color: #e0f2f1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .card h3 {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h3 span {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .card p {
+            color: #e0f2f1;
+            line-height: 1.6;
+        }
+        
+        .how-it-works {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+        }
+        
+        .how-it-works h2 {
+            text-align: center;
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+        
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 20px;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background-color: #1a7569;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        
+        .step h4 {
+            font-size: 1.3rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        
+        .step p {
+            color: #e0f2f1;
+        }
+        
+        .back-button {
+            display: inline-block;
+            background-color: #1a7569;
+            color: white;
+            padding: 16px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(26, 117, 105, 0.4);
+            border: 2px solid #1a7569;
+            margin: 20px 0;
+        }
+        
+        .back-button:hover {
+            background-color: transparent;
+            color: #e0f2f1;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 117, 105, 0.6);
+        }
+        
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        /* Rodapé */
+        footer {
+            text-align: center;
+            padding: 25px 0;
+            color: #e0f2f1;
+            font-weight: 500;
+            margin-top: auto;
+            background-color: rgba(10, 61, 61, 0.7);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .info-header h1 {
+                font-size: 2.3rem;
+            }
+            
+            .info-header p {
+                font-size: 1.1rem;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .steps {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .info-header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .how-it-works {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="logo.png" alt="Logo da Empresa">
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="login.html" target="_blank">Entrar</a>
+                    <li><a href="#">Informações</a></li>
+                    <li><a href="#">LEMBRAR+</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container info-content">
+            <div class="info-header">
+                <h1>Conheça Nosso Serviço de Agendas Personalizadas</h1>
+                <p>Oferecemos uma solução única para organização da saúde na terceira idade, combinando a praticidade digital com a familiaridade de uma agenda física.</p>
+            </div>
+            
+            <div class="info-cards">
+                <div class="card">
+                    <h3><span>📋</span> Agenda Personalizada</h3>
+                    <p>Nossos idosos recebem uma agenda física exclusiva, decorada conforme suas preferências e necessidades específicas de saúde.</p>
+                </div>
+                
+                <div class="card">
+                    <h3><span>🎨</span> Customização Total</h3>
+                    <p>Através do nosso site, os idosos podem escolher cores, temas, adesivos e organizadores especiais para tornar sua agenda única.</p>
+                </div>
+                
+                <div class="card">
+                    <h3><span>⏰</span> Lembretes Inteligentes</h3>
+                    <p>Além da agenda física, oferecemos lembretes digitais personalizados para medicamentos e consultas através do sistema LEMBRAR+.</p>
+                </div>
+            </div>
+            
+            <div class="how-it-works">
+                <h2>Como Funciona</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Faça seu Plano</h4>
+                        <p>Escolha entre nossos planos de assinatura e receba sua agenda personalizável</p>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Personalize Online</h4>
+                        <p>Use nossa plataforma para decorar e organizar sua agenda conforme suas preferências</p>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Receba em Casa</h4>
+                        <p>Entregamos sua agenda física personalizada no conforto do seu lar</p>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h4>Mantenha-se Organizado</h4>
+                        <p>Acompanhe sua saúde com lembretes e organização simplificada</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-container">
+                <a href="index.html" class="back-button">Voltar para Página Principal</a>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 - Todos os direitos reservados</p>
+        </div>
+    </footer>
+</body>
+</html>

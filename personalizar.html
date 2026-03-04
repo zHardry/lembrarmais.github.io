@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalizar Agenda - LEMBRAR+</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a3d3d 0%, #88c9bc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #f8f8f8;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Pílulas animadas no fundo */
+        .pills-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .pill {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            opacity: 0.5;
+            animation: floatPill 15s infinite ease-in-out;
+        }
+        
+        @keyframes floatPill {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header e Navegação */
+        header {
+            padding: 20px 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo img {
+            height: 50px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #e0f2f1;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: #0a3d3d;
+        }
+        
+        /* Conteúdo Principal */
+        .main-content {
+            padding: 30px 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-title h1 {
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .page-title p {
+            font-size: 1.1rem;
+            color: #e0f2f1;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Layout Retrato */
+        .portrait-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+            align-items: center;
+        }
+        
+        .agenda-section {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .agenda-preview {
+            width: 300px;
+            height: 420px;
+            background: linear-gradient(135deg, #1a7569 0%, #0a3d3d 100%);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            position: relative;
+            overflow: visible;
+            border: 10px solid rgba(255, 255, 255, 0.1);
+            transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+            transition: transform 0.3s ease;
+        }
+        
+        .agenda-preview:hover {
+            transform: perspective(1000px) rotateY(-3deg) rotateX(3deg);
+        }
+        
+        /* Arames espirais BRANCOS realistas */
+        .spiral-binding {
+            position: absolute;
+            left: -25px;
+            top: 0;
+            width: 25px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 2;
+            padding: 15px 0;
+        }
+        
+        .spiral-coil {
+            width: 22px;
+            height: 12px;
+            background: linear-gradient(45deg, #f8f8f8 0%, #e0e0e0 50%, #f8f8f8 100%);
+            border-radius: 50% 50% 0 0;
+            position: relative;
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.3),
+                inset 0 1px 2px rgba(255,255,255,0.8);
+            transform: rotate(90deg);
+            flex-shrink: 0;
+        }
+        
+        .spiral-coil::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -2px;
+            width: 4px;
+            height: 2px;
+            background: #c0c0c0;
+            transform: translateY(-50%);
+        }
+        
+        .spiral-coil::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: -2px;
+            width: 4px;
+            height: 2px;
+            background: #c0c0c0;
+            transform: translateY(-50%);
+        }
+        
+        .agenda-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+        }
+        
+        .agenda-logo {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+        }
+        
+        .agenda-logo span {
+            margin-left: 8px;
+        }
+        
+        .agenda-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .agenda-subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            max-width: 80%;
+        }
+        
+        .agenda-divider {
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            margin: 10px 0;
+        }
+        
+        .agenda-features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .feature {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: white;
+        }
+        
+        .agenda-stickers {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 2rem;
+        }
+        
+        /* Opções de Personalização com Rolagem Criativa */
+        .options-section {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+        
+        .scroll-indicator {
+            text-align: center;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .scroll-indicator::before,
+        .scroll-indicator::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+        }
+        
+        .scroll-track {
+            position: relative;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .scroll-progress {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #1a7569, #88c9bc);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .scroll-progress::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 20px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5));
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .options-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 20px 10px;
+            scroll-behavior: smooth;
+            scrollbar-width: none; /* Firefox */
+            cursor: grab;
+        }
+        
+        .options-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Edge */
+        }
+        
+        .options-container:active {
+            cursor: grabbing;
+        }
+        
+        .customization-options {
+            flex: 0 0 auto;
+            width: 280px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .customization-options:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .option-group {
+            margin-bottom: 20px;
+        }
+        
+        .option-group h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #e0f2f1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+        }
+        
+        /* Botão para mostrar paleta de cores */
+        .color-palette-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .palette-toggle-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .palette-toggle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .palette-toggle-btn.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Roda de Cores */
+        .color-picker-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .color-wheel-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+        }
+
+        #color-wheel {
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .color-wheel-selector {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+
+        .color-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .selected-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #1a7569 0%, #0a3d3d 100%);
+        }
+
+        .color-info {
+            font-size: 0.9rem;
+            color: #e0f2f1;
+        }
+
+        .color-brightness {
+            width: 100%;
+            max-width: 150px;
+            margin-top: 10px;
+        }
+
+        .color-brightness label {
+            display: block;
+            margin-bottom: 5px;
+            color: #e0f2f1;
+            font-size: 0.85rem;
+        }
+
+        #brightness-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        #brightness-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #brightness-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .text-input {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .text-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .sticker-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .sticker-option {
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sticker-option:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .sticker-option.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Estilos para checklists */
+        .checklist-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .checklist-category {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+        
+        .checklist-category:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .checklist-category h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #e0f2f1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checklist-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        
+        .checklist-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .checklist-item.active {
+            background-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #1a7569;
+        }
+        
+        .institution-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .institution-input label {
+            font-size: 0.85rem;
+            color: #e0f2f1;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-align: center;
+            border: 2px solid #1a7569;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background-color: #1a7569;
+            color: white;
+            box-shadow: 0 5px 15px rgba(26, 117, 105, 0.4);
+        }
+        
+        .btn-primary:hover {
+            background-color: transparent;
+            color: #e0f2f1;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 117, 105, 0.6);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: #e0f2f1;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        /* Navegação da rolagem */
+        .scroll-nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .scroll-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .scroll-dot.active {
+            background: #1a7569;
+            transform: scale(1.3);
+        }
+        
+        .scroll-dot:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 900px) {
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .page-title p {
+                font-size: 1rem;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .agenda-preview {
+                width: 280px;
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .agenda-title {
+                font-size: 1.6rem;
+            }
+            
+            .agenda-subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .agenda-stickers {
+                font-size: 1.8rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .checklist-items {
+                flex-direction: column;
+            }
+            
+            .customization-options {
+                width: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pílulas animadas no fundo -->
+    <div class="pills-background" id="pills-container"></div>
+    
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="logo.png" alt="Logo da Empresa">
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="login.html">Entrar</a></li>
+                    <li><a href="informacoes.html">Informações</a></li>
+                    <li><a href="index.html">Lembrar+</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container main-content">
+            <div class="page-title">
+                <h1>Personalize sua Agenda</h1>
+                <p>Crie uma capa única para sua agenda de saúde. Escolha cores, adicione seu nome e selecione adesivos para tornar sua agenda ainda mais especial.</p>
+            </div>
+            
+            <div class="portrait-layout">
+                <div class="agenda-section">
+                    <div class="agenda-preview" id="agenda-preview">
+                        <!-- Arames espirais -->
+                        <div class="spiral-binding">
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                            <div class="spiral-coil"></div>
+                        </div>
+                        
+                        <div class="agenda-cover" id="agenda-cover">
+                            <div class="agenda-logo">
+                                💊 <span>LEMBRAR+</span>
+                            </div>
+                            <div class="agenda-title" id="agenda-title">Minha Agenda de Saúde</div>
+                            <div class="agenda-subtitle" id="agenda-subtitle">Organização e Bem-estar</div>
+                            
+                            <div class="agenda-divider"></div>
+                            
+                            <div class="agenda-features">
+                                <div class="feature">Medicamentos</div>
+                                <div class="feature">Consultas</div>
+                                <div class="feature">Lembretes</div>
+                            </div>
+                            
+                            <div class="agenda-stickers" id="agenda-stickers">
+                                🌼 💊 🏥
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="options-section">
+                    <div class="scroll-indicator">Role para personalizar ➔</div>
+                    <div class="scroll-track">
+                        <div class="scroll-progress" id="scroll-progress"></div>
+                    </div>
+                    
+                    <div class="options-container" id="options-container">
+                        <div class="customization-options">
+                            <div class="option-group">
+                                <h3>🎨 Paleta de Cores</h3>
+                                <div class="color-palette-toggle">
+                                    <button class="palette-toggle-btn active" id="btn-agenda-color">Cor da Agenda</button>
+                                    <button class="palette-toggle-btn" id="btn-text-color">Cor do Texto</button>
+                                </div>
+                                <div class="color-picker-container">
+                                    <div class="color-wheel-container">
+                                        <canvas id="color-wheel" width="150" height="150"></canvas>
+                                        <div class="color-wheel-selector" id="color-selector"></div>
+                                    </div>
+                                    <div class="color-preview">
+                                        <div class="selected-color" id="selected-color"></div>
+                                        <div class="color-info">
+                                            <span id="color-hex">#1a7569</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="color-brightness">
+                                    <label for="brightness-slider">Brilho:</label>
+                                    <input type="range" id="brightness-slider" min="0" max="100" value="50">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-options">
+                            <div class="option-group">
+                                <h3>✏️ Texto Personalizado</h3>
+                                <div class="text-options">
+                                    <input type="text" class="text-input" id="title-input" placeholder="Título da agenda" value="Minha Agenda de Saúde">
+                                    <input type="text" class="text-input" id="subtitle-input" placeholder="Subtítulo" value="Organização e Bem-estar">
+                                </div>
+                            </div>
+                            
+                            <div class="option-group">
+                                <h3>🏥 Instituição de Saúde</h3>
+                                <div class="institution-input">
+                                    <label for="institution-input">Informe sua instituição de saúde:</label>
+                                    <input type="text" class="text-input" id="institution-input" placeholder="Ex: Hospital Albert Einstein, SUS, Unimed...">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-options">
+                            <div class="option-group">
+                                <h3>📋 Checklists - Medicamentos</h3>
+                                <div class="checklist-options">
+                                    <div class="checklist-category">
+                                        <h4>💊 Medicamentos</h4>
+                                        <div class="checklist-items">
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="med-checklist-1">
+                                                <label for="med-checklist-1">Horários de medicação</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="med-checklist-2">
+                                                <label for="med-checklist-2">Controle de estoque</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="med-checklist-3">
+                                                <label for="med-checklist-3">Efeitos colaterais</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="checklist-category">
+                                        <h4>🏥 Consultas</h4>
+                                        <div class="checklist-items">
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="appt-checklist-1">
+                                                <label for="appt-checklist-1">Agendamentos</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="appt-checklist-2">
+                                                <label for="appt-checklist-2">Preparativos</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="appt-checklist-3">
+                                                <label for="appt-checklist-3">Perguntas para o médico</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-options">
+                            <div class="option-group">
+                                <h3>📋 Checklists - Saúde</h3>
+                                <div class="checklist-options">
+                                    <div class="checklist-category">
+                                        <h4>💪 Saúde Geral</h4>
+                                        <div class="checklist-items">
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="health-checklist-1">
+                                                <label for="health-checklist-1">Pressão arterial</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="health-checklist-2">
+                                                <label for="health-checklist-2">Glicemia</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="health-checklist-3">
+                                                <label for="health-checklist-3">Peso corporal</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="health-checklist-4">
+                                                <label for="health-checklist-4">Atividade física</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="checklist-category">
+                                        <h4>🍎 Alimentação</h4>
+                                        <div class="checklist-items">
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="food-checklist-1">
+                                                <label for="food-checklist-1">Refeições diárias</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="food-checklist-2">
+                                                <label for="food-checklist-2">Ingestão de água</label>
+                                            </div>
+                                            <div class="checklist-item">
+                                                <input type="checkbox" id="food-checklist-3">
+                                                <label for="food-checklist-3">Restrições alimentares</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-options">
+                            <div class="option-group">
+                                <h3>⭐ Adesivos</h3>
+                                <div class="sticker-options">
+                                    <div class="sticker-option active" data-sticker="🌼">🌼</div>
+                                    <div class="sticker-option" data-sticker="💊">💊</div>
+                                    <div class="sticker-option" data-sticker="🏥">🏥</div>
+                                    <div class="sticker-option" data-sticker="❤️">❤️</div>
+                                    <div class="sticker-option" data-sticker="⭐">⭐</div>
+                                    <div class="sticker-option" data-sticker="🌈">🌈</div>
+                                    <div class="sticker-option" data-sticker="🌺">🌺</div>
+                                    <div class="sticker-option" data-sticker="🦋">🦋</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="scroll-nav" id="scroll-nav">
+                        <!-- As bolinhas serão geradas dinamicamente pelo JavaScript -->
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="save-button">Salvar Personalização</button>
+                        <button class="btn btn-secondary" id="reset-button">Redefinir</button>
+                        <a href="visualizar.html" class="btn btn-primary" id="view-agenda-btn">Visualizar Agenda</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Criar pílulas animadas no fundo
+        function createPills() {
+            const pillsContainer = document.getElementById('pills-container');
+            const pillsCount = 15;
+            
+            for (let i = 0; i < pillsCount; i++) {
+                const pill = document.createElement('div');
+                pill.classList.add('pill');
+                
+                // Tamanho aleatório
+                const width = Math.random() * 40 + 20;
+                const height = width / 3;
+                pill.style.width = `${width}px`;
+                pill.style.height = `${height}px`;
+                
+                // Posição aleatória
+                pill.style.left = `${Math.random() * 100}%`;
+                pill.style.top = `${Math.random() * 100}%`;
+                
+                // Atraso aleatório na animação
+                pill.style.animationDelay = `${Math.random() * 5}s`;
+                pill.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                pillsContainer.appendChild(pill);
+            }
+        }
+        
+        // Roda de cores
+        function initColorWheel() {
+            const canvas = document.getElementById('color-wheel');
+            const ctx = canvas.getContext('2d');
+            const selector = document.getElementById('color-selector');
+            const selectedColor = document.getElementById('selected-color');
+            const colorHex = document.getElementById('color-hex');
+            const brightnessSlider = document.getElementById('brightness-slider');
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 70;
+            
+            // Desenhar a roda de cores
+            function drawColorWheel() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                for (let angle = 0; angle < 360; angle += 1) {
+                    const startAngle = (angle - 2) * Math.PI / 180;
+                    const endAngle = angle * Math.PI / 180;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                    ctx.closePath();
+                    
+                    const hue = angle;
+                    const saturation = 100;
+                    const lightness = 50;
+                    
+                    ctx.fillStyle = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                    ctx.fill();
+                }
+                
+                // Adicionar gradiente de brilho no centro
+                const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.5)');
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.globalCompositeOperation = 'source-over';
+            }
+            
+            // HSL para RGB
+            function hslToRgb(h, s, l) {
+                h /= 360;
+                s /= 100;
+                l /= 100;
+                
+                let r, g, b;
+                
+                if (s === 0) {
+                    r = g = b = l;
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1/6) return p + (q - p) * 6 * t;
+                        if (t < 1/2) return q;
+                        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                        return p;
+                    };
+                    
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    
+                    r = hue2rgb(p, q, h + 1/3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1/3);
+                }
+                
+                return {
+                    r: Math.round(r * 255),
+                    g: Math.round(g * 255),
+                    b: Math.round(b * 255)
+                };
+            }
+            
+            // RGB para Hex
+            function rgbToHex(r, g, b) {
+                return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+            }
+            
+            // Atualizar cor selecionada
+            function updateSelectedColor(hue, saturation, brightness) {
+                const rgb = hslToRgb(hue, saturation, brightness);
+                const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+                
+                // Atualizar visualização
+                selectedColor.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+                colorHex.textContent = hex;
+                
+                // Verificar qual modo está ativo e aplicar a cor
+                if (currentColorMode === 'agenda') {
+                    updateAgendaColor(hex, brightness);
+                } else if (currentColorMode === 'text') {
+                    updateTextColor(hex);
+                }
+            }
+            
+            // Atualizar cor da agenda
+            function updateAgendaColor(hexColor, brightness) {
+                const agendaPreview = document.getElementById('agenda-preview');
+                const darkColor = adjustBrightness(hexColor, -30);
+                
+                agendaPreview.style.background = `linear-gradient(135deg, ${hexColor} 0%, ${darkColor} 100%)`;
+            }
+            
+            // Atualizar cor do texto
+            function updateTextColor(hexColor) {
+                const agendaTitle = document.getElementById('agenda-title');
+                const agendaSubtitle = document.getElementById('agenda-subtitle');
+                
+                agendaTitle.style.color = hexColor;
+                agendaSubtitle.style.color = hexColor;
+            }
+            
+            // Ajustar brilho da cor
+            function adjustBrightness(hex, percent) {
+                // Converter hex para RGB
+                let r = parseInt(hex.slice(1, 3), 16);
+                let g = parseInt(hex.slice(3, 5), 16);
+                let b = parseInt(hex.slice(5, 7), 16);
+                
+                // Ajustar brilho
+                r = Math.max(0, Math.min(255, r + r * percent / 100));
+                g = Math.max(0, Math.min(255, g + g * percent / 100));
+                b = Math.max(0, Math.min(255, b + b * percent / 100));
+                
+                // Converter de volta para hex
+                return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+            }
+            
+            // Evento de clique na roda de cores
+            canvas.addEventListener('click', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Verificar se o clique está dentro do círculo
+                const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+                
+                if (distance <= radius) {
+                    // Atualizar posição do seletor
+                    selector.style.left = x + 'px';
+                    selector.style.top = y + 'px';
+                    
+                    // Calcular hue baseado no ângulo
+                    const angle = Math.atan2(y - centerY, x - centerX) * 180 / Math.PI;
+                    const hue = (angle + 360) % 360;
+                    
+                    // Calcular saturação baseado na distância do centro
+                    const saturation = Math.min(100, (distance / radius) * 100);
+                    
+                    // Obter brilho do slider
+                    const brightness = parseInt(brightnessSlider.value);
+                    
+                    updateSelectedColor(hue, saturation, brightness);
+                }
+            });
+            
+            // Evento do slider de brilho
+            brightnessSlider.addEventListener('input', function() {
+                // Recalcular cor com novo brilho
+                const selectorX = parseInt(selector.style.left) || centerX;
+                const selectorY = parseInt(selector.style.top) || centerY;
+                
+                const distance = Math.sqrt(Math.pow(selectorX - centerX, 2) + Math.pow(selectorY - centerY, 2));
+                const angle = Math.atan2(selectorY - centerY, selectorX - centerX) * 180 / Math.PI;
+                const hue = (angle + 360) % 360;
+                const saturation = Math.min(100, (distance / radius) * 100);
+                
+                updateSelectedColor(hue, saturation, parseInt(this.value));
+            });
+            
+            // Inicializar
+            drawColorWheel();
+            
+            // Posicionar seletor no centro inicialmente
+            selector.style.left = centerX + 'px';
+            selector.style.top = centerY + 'px';
+            
+            // Definir cor inicial
+            updateSelectedColor(160, 70, 50);
+        }
+        
+        // Variável para controlar o modo atual (agenda ou texto)
+        let currentColorMode = 'agenda';
+        
+        // Personalização da agenda
+        document.addEventListener('DOMContentLoaded', function() {
+            createPills();
+            initColorWheel();
+            
+            // Elementos da agenda
+            const agendaPreview = document.getElementById('agenda-preview');
+            const agendaTitle = document.getElementById('agenda-title');
+            const agendaSubtitle = document.getElementById('agenda-subtitle');
+            const agendaStickers = document.getElementById('agenda-stickers');
+            
+            // Elementos de entrada
+            const titleInput = document.getElementById('title-input');
+            const subtitleInput = document.getElementById('subtitle-input');
+            const institutionInput = document.getElementById('institution-input');
+            const stickerOptions = document.querySelectorAll('.sticker-option');
+            const checklistItems = document.querySelectorAll('.checklist-item input[type="checkbox"]');
+            const saveButton = document.getElementById('save-button');
+            const resetButton = document.getElementById('reset-button');
+            
+            // Botões de alternância de paleta
+            const btnAgendaColor = document.getElementById('btn-agenda-color');
+            const btnTextColor = document.getElementById('btn-text-color');
+            
+            // Elementos de rolagem
+            const optionsContainer = document.getElementById('options-container');
+            const scrollProgress = document.getElementById('scroll-progress');
+            const scrollNav = document.getElementById('scroll-nav');
+            
+            // Criar bolinhas de navegação
+            function createScrollDots() {
+                const options = document.querySelectorAll('.customization-options');
+                const totalPages = options.length;
+                
+                // Limpar bolinhas existentes
+                scrollNav.innerHTML = '';
+                
+                // Criar uma bolinha para cada página
+                for (let i = 0; i < totalPages; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = 'scroll-dot';
+                    if (i === 0) dot.classList.add('active');
+                    dot.setAttribute('data-index', i);
+                    
+                    dot.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        scrollToPage(index);
+                    });
+                    
+                    scrollNav.appendChild(dot);
+                }
+            }
+            
+            // Rolar para uma página específica
+            function scrollToPage(pageIndex) {
+                const options = document.querySelectorAll('.customization-options');
+                if (pageIndex >= 0 && pageIndex < options.length) {
+                    const cardWidth = options[0].offsetWidth + 20;
+                    optionsContainer.scrollTo({
+                        left: pageIndex * cardWidth,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+            
+            // Atualizar bolinhas ativas
+            function updateActiveDot() {
+                const options = document.querySelectorAll('.customization-options');
+                const cardWidth = options[0].offsetWidth + 20;
+                const currentIndex = Math.round(optionsContainer.scrollLeft / cardWidth);
+                
+                const dots = document.querySelectorAll('.scroll-dot');
+                dots.forEach((dot, index) => {
+                    if (index === currentIndex) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Controle de rolagem com mouse
+            let isDragging = false;
+            let startX;
+            let scrollLeft;
+            
+            optionsContainer.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                optionsContainer.classList.add('grabbing');
+                startX = e.pageX - optionsContainer.offsetLeft;
+                scrollLeft = optionsContainer.scrollLeft;
+            });
+            
+            optionsContainer.addEventListener('mouseleave', () => {
+                isDragging = false;
+                optionsContainer.classList.remove('grabbing');
+            });
+            
+            optionsContainer.addEventListener('mouseup', () => {
+                isDragging = false;
+                optionsContainer.classList.remove('grabbing');
+            });
+            
+            optionsContainer.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const x = e.pageX - optionsContainer.offsetLeft;
+                const walk = (x - startX) * 2; // Velocidade da rolagem
+                optionsContainer.scrollLeft = scrollLeft - walk;
+            });
+            
+            // Controle de rolagem com scroll do mouse
+            optionsContainer.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                optionsContainer.scrollLeft += e.deltaY;
+            });
+            
+            // Atualizar progresso da rolagem
+            optionsContainer.addEventListener('scroll', function() {
+                const scrollPercentage = (this.scrollLeft / (this.scrollWidth - this.clientWidth)) * 100;
+                scrollProgress.style.width = `${scrollPercentage}%`;
+                
+                updateActiveDot();
+            });
+            
+            // Alternar entre cor da agenda e cor do texto
+            btnAgendaColor.addEventListener('click', function() {
+                currentColorMode = 'agenda';
+                btnAgendaColor.classList.add('active');
+                btnTextColor.classList.remove('active');
+            });
+            
+            btnTextColor.addEventListener('click', function() {
+                currentColorMode = 'text';
+                btnTextColor.classList.add('active');
+                btnAgendaColor.classList.remove('active');
+            });
+            
+            // Atualizar título
+            titleInput.addEventListener('input', function() {
+                agendaTitle.textContent = this.value || 'Minha Agenda de Saúde';
+            });
+            
+            // Atualizar subtítulo
+            subtitleInput.addEventListener('input', function() {
+                agendaSubtitle.textContent = this.value || 'Organização e Bem-estar';
+            });
+            
+            // Alterar adesivos
+            stickerOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    updateStickers();
+                });
+            });
+            
+            // Atualizar adesivos exibidos
+            function updateStickers() {
+                const activeStickers = Array.from(stickerOptions)
+                    .filter(option => option.classList.contains('active'))
+                    .map(option => option.getAttribute('data-sticker'));
+                
+                agendaStickers.innerHTML = activeStickers.join(' ');
+            }
+            
+            // Adicionar interatividade aos itens de checklist
+            checklistItems.forEach(item => {
+                item.addEventListener('change', function() {
+                    const parent = this.parentElement;
+                    if (this.checked) {
+                        parent.classList.add('active');
+                    } else {
+                        parent.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Salvar personalização
+            saveButton.addEventListener('click', function() {
+                const selectedChecklists = Array.from(checklistItems)
+                    .filter(item => item.checked)
+                    .map(item => item.nextElementSibling.textContent);
+                
+                const institution = institutionInput.value;
+                
+                let message = 'Personalização salva com sucesso!\n\n';
+                
+                if (institution) {
+                    message += `Instituição de Saúde: ${institution}\n`;
+                }
+                
+                if (selectedChecklists.length > 0) {
+                    message += `Checklists incluídos:\n• ${selectedChecklists.join('\n• ')}`;
+                }
+                
+                alert(message);
+            });
+            
+            // Redefinir personalização
+            resetButton.addEventListener('click', function() {
+                titleInput.value = 'Minha Agenda de Saúde';
+                subtitleInput.value = 'Organização e Bem-estar';
+                institutionInput.value = '';
+                agendaTitle.textContent = 'Minha Agenda de Saúde';
+                agendaSubtitle.textContent = 'Organização e Bem-estar';
+                
+                agendaTitle.style.color = 'white';
+                agendaSubtitle.style.color = 'rgba(255, 255, 255, 0.9)';
+                agendaPreview.style.background = 'linear-gradient(135deg, #1a7569 0%, #0a3d3d 100%)';
+                
+                stickerOptions.forEach((option, index) => {
+                    if (index < 3) {
+                        option.classList.add('active');
+                    } else {
+                        option.classList.remove('active');
+                    }
+                });
+                updateStickers();
+                
+                checklistItems.forEach(item => {
+                    item.checked = false;
+                    item.parentElement.classList.remove('active');
+                });
+                
+                currentColorMode = 'agenda';
+                btnAgendaColor.classList.add('active');
+                btnTextColor.classList.remove('active');
+                
+                alert('Personalização redefinida para os valores padrão.');
+            });
+            
+            // Inicializar bolinhas de navegação
+            createScrollDots();
+        });
+    </script>
+</body>
+</html>
